@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
 import { getSiteUrl } from "@/lib/site-url";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 /** Mobile: fixed width, no sideways page drag (app-like). Zoom still allowed. */
@@ -86,6 +87,7 @@ export default function RootLayout({
         {/* Keep root layout free of Analytics/scripts so special routes
             (sitemap.xml, robots, API) never inherit injectables. */}
         {children}
+        <Analytics />
       </body>
     </html>
   );
