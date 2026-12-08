@@ -13,7 +13,7 @@ import {
   salePercent,
 } from "@/types";
 import { breadcrumbJsonLd, jsonLdScript, type Crumb } from "@/lib/breadcrumbs";
-import { productPageDescription } from "@/lib/merchant-description";
+import { mountFreeSpecs, productPageDescription } from "@/lib/merchant-description";
 import { isMerchantEligible, merchantItemId, productRail } from "@/lib/merchant-eligibility";
 import { cn, formatPrice } from "@/lib/utils";
 import { absoluteUrl, getSiteUrl } from "@/lib/site-url";
@@ -338,7 +338,7 @@ export default async function ProductPage({ params }: Props) {
         <ProductSpecsGrouped
           heading={t("specs")}
           sections={groupSpecRows(
-            buildSpecRows(product.specs, {
+            buildSpecRows(mountFreeSpecs(product), {
               locale: loc,
               resolution: product.resolution,
               detectionRangeM: product.detectionRangeM,

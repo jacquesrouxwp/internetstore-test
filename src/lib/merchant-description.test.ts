@@ -3,7 +3,9 @@ import { describe, it } from "node:test";
 import type { Product } from "@/types";
 import { MERCHANT_DISAPPROVED_IDS } from "@/data/merchant-disapproved-ids";
 import {
+  isMountFree,
   isWeaponSpec,
+  mountFreeSpecs,
   mentionsWeapon,
   productPageDescription,
   stripWeaponSentences,
@@ -181,5 +183,23 @@ describe("weapon words in spec rows and forend phrases", () => {
   it("drops sentences about the forend", () => {
     const r = stripWeaponSentences("Габарит 165х60х64 мм. Удобен, когда прибор не сажают на цевье. Матрица 256х192.");
     assert.equal(r.removed, 1);
+  });
+});
+
+describe("mount-free lines (AGM Rattler)", () => {
+  const rattler = {
+    nameUk: "Тепловізійний приціл AGM Rattler TS35-384",
+    nameRu: "Тепловизионный прицел AGM Rattler TS35-384",
+    slug: "agm-teploviziynyy-prytsil-agm-rattler-ts35-384-ts35-384",
+    specs: { "Тип кріплення": "Планка", "Кріплення на зброю в комплекті": "Так", "Роздільна здатність": "384x288" },
+  };
+  it("drops the mount rows and keeps the rest", () => {
+    assert.ok(isMountFree(rattler));
+    assert.deepEqual(mountFreeSpecs(rattler), { "Роздільна здатність": "384x288" });
+  });
+  it("leaves other products alone", () => {
+    const other = { ...rattler, nameUk: "AGM Taipan TM10", nameRu: "AGM Taipan TM10", slug: "agm-taipan" };
+    assert.equal(isMountFree(other), false);
+    assert.equal(Object.keys(mountFreeSpecs(other)).length, 3);
   });
 });

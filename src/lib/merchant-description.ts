@@ -109,6 +109,49 @@ const WEAPON_USE = new RegExp(
   "i",
 );
 
+/**
+ * How a device fixes to a weapon: the mount, the rail, the forend, "на зброю".
+ * Shooting itself is not here — that is what a sight is for.
+ */
+const MOUNT_WORDS = new RegExp(
+  [
+    "кр[іи]плен",
+    "креплен",
+    "кронштейн",
+    "планк",
+    "рейк",
+    "weaver",
+    "picatinny",
+    "п[іи]катін",
+    "пикатин",
+    "ц[іи]вц",
+    "ц[іи]вк",
+    "цевь",
+    "на зброю",
+    "на зброї",
+    "на оруж",
+  ].join("|"),
+  "i",
+);
+
+/**
+ * Lines whose pages say nothing about fixing the device to a weapon, at the
+ * owner's request (8 December 2026): the AGM Rattler sights and clip-ons. The
+ * stored texts stay as they are; the page drops the mount sentences and rows.
+ */
+const MOUNT_FREE_LINES = /rattler/i;
+
+export function isMountFree(product: Pick<Product, "nameUk" | "nameRu" | "slug">): boolean {
+  return MOUNT_FREE_LINES.test([product.nameUk, product.nameRu, product.slug].filter(Boolean).join(" "));
+}
+
+/** The spec sheet of a mount-free product, without its mount rows. */
+export function mountFreeSpecs(product: Pick<Product, "nameUk" | "nameRu" | "slug" | "specs">): Record<string, string> {
+  const specs = product.specs || {};
+  if (!isMountFree(product)) return specs;
+  return Object.fromEntries(Object.entries(specs).filter(([k, v]) => !MOUNT_WORDS.test(`${k} ${v}`)));
+}
+
 /** Rails a device or a sight rides on — the words that make a spec row read as a weapon mount. */
 const RAIL_WORDS = /weaver|picatinny|п[іи]катін|пикатин|планк|рейк/i;
 
@@ -201,6 +244,7 @@ export function stripWeaponSentencesKeepingParagraphs(
  */
 export function productPageDescription(product: Product, locale: Locale): string {
   const text = productDescription(product, locale);
+  if (isMountFree(product)) return stripWeaponSentencesKeepingParagraphs(text, MOUNT_WORDS);
   if (!isMerchantEligible(product, merchantItemId(product))) return text;
   const accessory = (product.categorySlug || "").toLowerCase() === ACCESSORY_SLUG;
   return stripWeaponSentencesKeepingParagraphs(
